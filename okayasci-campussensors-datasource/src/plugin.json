@@ -1,0 +1,40 @@
+{
+  "$schema": "https://raw.githubusercontent.com/grafana/grafana/main/docs/sources/developers/plugins/plugin.schema.json",
+  "type": "datasource",
+  "name": "Campus Sensors",
+  "id": "okayasci-campussensors-datasource",
+  "metrics": true,
+  "annotations": true,
+  "streaming": true,
+  "routes": [
+    {
+      "path": "campus",
+      "url": "{{ .JsonData.apiUrl }}",
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "content": "{{ .SecureJsonData.apiKey }}"
+        }
+      ]
+    }
+  ],
+  "info": {
+    "description": "Reads campus room sensors (temperature, humidity, CO2, noise) from a REST API or CSV export, with live updates over WebSocket",
+    "author": {
+      "name": "Okay Aşcı"
+    },
+    "keywords": ["datasource", "rest", "csv", "websocket", "iot", "sensors"],
+    "logos": {
+      "small": "img/logo.svg",
+      "large": "img/logo.svg"
+    },
+    "links": [],
+    "screenshots": [],
+    "version": "%VERSION%",
+    "updated": "%TODAY%"
+  },
+  "dependencies": {
+    "grafanaDependency": ">=13.2.0",
+    "plugins": []
+  }
+}
