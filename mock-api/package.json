@@ -1,0 +1,22 @@
+{
+  "name": "campus-sensor-mock-api",
+  "version": "1.0.0",
+  "description": "Mock REST + WebSocket API that simulates campus room sensors (temperature, humidity, CO2, noise)",
+  "main": "src/server.js",
+  "private": true,
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test"
+  },
+  "author": "Okay Aşcı",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "ws": "^8.18.0"
+  }
+}
