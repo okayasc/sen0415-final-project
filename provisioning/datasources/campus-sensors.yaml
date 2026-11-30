@@ -1,0 +1,17 @@
+apiVersion: 1
+
+datasources:
+  - name: Campus Sensors
+    uid: campus-sensors
+    type: okayasci-campussensors-datasource
+    access: proxy
+    isDefault: true
+    editable: true
+    # REST calls are made by the Grafana server, so the docker service name is used here
+    url: http://mock-api:4000
+    jsonData:
+      apiUrl: http://mock-api:4000
+      # the WebSocket is opened by the browser, so this must be reachable from the host
+      wsUrl: ws://localhost:4000
+    secureJsonData:
+      apiKey: campus-demo-key

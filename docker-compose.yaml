@@ -1,0 +1,40 @@
+# Grafana + the mock campus sensor API, with the data source plugin provisioned.
+#
+#   1) build the plugin (once, or `npm run dev` while developing):
+#        (cd okayasci-campussensors-datasource && npm install && npm run build)
+#   2) docker compose up --build
+#   3) open http://localhost:3000  (no login needed, anonymous user is admin)
+services:
+  mock-api:
+    build: ./mock-api
+    container_name: campus-mock-api
+    environment:
+      PORT: 4000
+      # the data source sends this as X-API-Key through the Grafana proxy
+      API_KEY: campus-demo-key
+    ports:
+      # published so the browser can reach the WebSocket (ws://localhost:4000/live)
+      - '4000:4000'
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:${GRAFANA_VERSION:-13.2.4}
+    container_name: campus-grafana
+    depends_on:
+      mock-api:
+        condition: service_healthy
+    ports:
+      - '3000:3000'
+    environment:
+      # development only: no login, unsigned plugins allowed
+      GF_AUTH_ANONYMOUS_ENABLED: 'true'
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_DEFAULT_APP_MODE: development
+      GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS: okayasci-campussensors-datasource
+      GF_ANALYTICS_REPORTING_ENABLED: 'false'
+      GF_ANALYTICS_CHECK_FOR_UPDATES: 'false'
+      GF_NEWS_NEWS_FEED_ENABLED: 'false'
+    volumes:
+      - ./okayasci-campussensors-datasource/dist:/var/lib/grafana/plugins/okayasci-campussensors-datasource
+      - ./provisioning:/etc/grafana/provisioning
+    restart: unless-stopped
