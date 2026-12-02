@@ -300,6 +300,20 @@ describe('SensorPulsePanel', () => {
       expect(screen.getByTestId('pulse-metrics')).toHaveTextContent('F1 vs labels AE 1.00 · z 0.67');
     });
 
+    it('does not print an F1 score when the range has no labelled event', () => {
+      // one alarm, nothing labelled: by the formula that is F1 = 0, but there was nothing to find
+      const noTruth = { truth: 0, predicted: 1, hits: 0, falseAlarms: 1, precision: 0, recall: 1, f1: 0 };
+      const detection = detectionWithSpike();
+      detection.results[CO2_KEY].metrics = { autoencoder: noTruth, zscore: noTruth };
+      mockDetection = detection;
+      setup();
+
+      const metrics = screen.getByTestId('pulse-metrics');
+      expect(metrics).toHaveTextContent('no labelled events in range');
+      expect(metrics).not.toHaveTextContent('F1');
+      expect(screen.getByTestId('pulse-insights')).toHaveTextContent('1 anomaly');
+    });
+
     it('clicking an event explains it, Zoom moves the dashboard to it', () => {
       const { onChangeTimeRange } = setup();
       fireEvent.click(within(screen.getByTestId('pulse-insights')).getByRole('button', { name: /09:40/ }));

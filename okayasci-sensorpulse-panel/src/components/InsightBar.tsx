@@ -71,6 +71,8 @@ export const InsightBar: React.FC<Props> = (props) => {
   const styles = useStyles2(getStyles);
   const time = (t: number) => dateTimeFormat(t, { format: 'HH:mm', timeZone });
 
+  // both detectors are scored against the same labels, so either one tells how many labelled events there are
+  const scored = metrics?.autoencoder ?? metrics?.zscore;
   const training = detection.status === 'training';
   const waiting = detection.status === 'waiting';
   // how many event chips fit next to the status text
@@ -126,7 +128,17 @@ export const InsightBar: React.FC<Props> = (props) => {
           {more > 0 && <span className={styles.muted}>+{more} more</span>}
         </span>
 
-        {metrics && (metrics.autoencoder || metrics.zscore) && (
+        {scored && scored.truth === 0 && (
+          // an F1 score needs something to find: with no labelled event in the range it would read 0.00 or 1.00 by convention
+          <span
+            className={styles.metrics}
+            data-testid="pulse-metrics"
+            title="The query returns labels, but no labelled event falls into this time range, so the detectors can not be scored here."
+          >
+            <span className={styles.muted}>no labelled events in range</span>
+          </span>
+        )}
+        {metrics && scored && scored.truth > 0 && (
           <span className={styles.metrics} data-testid="pulse-metrics">
             <span className={styles.muted}>F1 vs labels </span>
             {metrics.autoencoder && (
