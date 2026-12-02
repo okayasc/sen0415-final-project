@@ -10,31 +10,82 @@ What is in the repository so far:
 
 | Part | What it is |
 | --- | --- |
-| `mock-api` | A Node.js server that simulates the room sensors (temperature, humidity, CO2, noise) over REST and WebSocket. |
+| `okayasci-sensorpulse-panel` | **Panel plugin.** Time series panel drawn in SVG, with hover / click / drag interactions and an anomaly detector (TensorFlow.js autoencoder) that is trained in the browser on the data Grafana gives to the panel. |
 | `okayasci-campussensors-datasource` | **Data source plugin.** Reads the API (JSON or CSV), has a query editor with several parameters, returns time series or tables, streams live data over WebSocket. |
+| `mock-api` | A Node.js server that simulates the room sensors (temperature, humidity, CO2, noise) over REST and WebSocket. |
 | `provisioning/` | Adds the data source to Grafana automatically. |
 
-Still to come: the panel plugin(s), a ready dashboard and the documentation with screenshots.
+Both plugins show my name in their UI: the footer of the panel, the query editor and the settings page of the data
+source.
+
+Still to come: a second, smaller panel, a ready dashboard and the documentation with screenshots.
 
 ## Running it
 
-Requirements: Docker Desktop, and Node 24 to build the plugin.
+Requirements: Docker Desktop, and Node 24 to build the plugins.
 
 ```bash
-# once, after cloning
-(cd okayasci-campussensors-datasource && npm install && npm run build)
+# once, after cloning: build the plugins
+for p in okayasci-*; do (cd "$p" && npm install && npm run build); done
 
 docker compose up --build
 ```
 
 Then open <http://localhost:3000>. There is no login (anonymous admin, development only). The **Campus Sensors** data
-source is already configured: open *Explore*, or add a built-in Time series panel to a dashboard, and pick a sensor
-and a metric in the query editor.
+source is already configured: create a dashboard, add a panel, choose **Sensor Pulse** as the visualization and pick a
+sensor and a metric in the query editor.
 
 | Container | Port | |
 | --- | --- | --- |
-| `campus-grafana` | 3000 | Grafana 13.2.4 with the plugin mounted from its `dist/` folder |
+| `campus-grafana` | 3000 | Grafana 13.2.4 with the plugins mounted from their `dist/` folders |
 | `campus-mock-api` | 4000 | REST API for the Grafana server, WebSocket for the browser |
+
+## Sensor Pulse panel
+
+`okayasci-sensorpulse-panel` · type `panel`
+
+The chart is my own SVG (scales, ticks, paths are in `src/chart/`), not a chart library and not Grafana's built-in
+time series component. I wanted to control exactly what is drawn on top of the data (bands, markers, the label strip).
+
+**Real data from the query.** Every numeric field of a frame that has a time field becomes a series
+(`src/data/series.ts`). Names, units, decimals, colours, min/max and thresholds come from Grafana's field config.
+Series with different units (°C and ppm) get separate y scales.
+
+**Panel options:** header text, draw style (line / area / points), line width, fill opacity, points, thresholds,
+legend and legend values, and a second group for the AI part (on/off, detector, sensitivity, window size, training
+epochs, anomaly colour, ground-truth field).
+
+**Interactivity**
+
+- *hover*: crosshair that snaps to the nearest point, tooltip with the value of every series and what the detectors
+  say about that point
+- *click*: pins the tooltip; click again to release it
+- *click on a red band or on a chip* in the AI bar: selects that event and explains it in a sentence, with a **Zoom** button
+- *drag*: zooms the dashboard time range to the selection
+- *legend*: click an entry to hide / show its series, Ctrl+click (or Shift+click) to show only that one
+
+**Responsive.** The panel decides what fits from the `width` and `height` Grafana gives it: on a small panel the
+legend goes first, then the AI bar, and the footer shortens step by step. The chart and my name always stay.
+
+**Live data.** When the query is streaming, the panel shows a LIVE badge and the time axis follows the newest point.
+
+### AI: anomaly detection in the browser
+
+Everything in `okayasci-sensorpulse-panel/src/ai/` runs in the dashboard's JavaScript, on the data the panel receives.
+Nothing leaves the browser.
+
+- **Autoencoder** (`autoencoder.ts`, TensorFlow.js): sliding windows of the series go through a network with a narrow
+  bottleneck. It learns the usual shapes, so an unusual window comes out badly reconstructed.
+- **Decision** (`detect.ts`): a robust threshold on the reconstruction error, then three steps that clean the result
+  up (confirm, localise, bridge).
+- **Baseline** (`baseline.ts`): a rolling robust z-score with the same sensitivity setting, to compare against.
+- **Explanation** (`insights.ts`): every event becomes a sentence: when, the peak value, how far that is from the level
+  before, and whether the other detector agrees.
+- **Self-evaluation** (`evaluate.ts`): when the query returns a field with known anomalies (the data source can add the
+  simulator's labels), the panel scores both detectors against it and shows the F1 values.
+
+`npm run experiment` in the panel folder runs the same detector code on data from the mock API's generator and prints
+a comparison table. The results and what I take from them will be written up here.
 
 ## Mock API
 

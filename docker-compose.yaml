@@ -1,7 +1,8 @@
-# Grafana + the mock campus sensor API, with the data source plugin provisioned.
+# Grafana + the mock campus sensor API, with the data source and the panel plugin.
 #
-#   1) build the plugin (once, or `npm run dev` while developing):
+#   1) build the plugins (once, or `npm run dev` while developing):
 #        (cd okayasci-campussensors-datasource && npm install && npm run build)
+#        (cd okayasci-sensorpulse-panel && npm install && npm run build)
 #   2) docker compose up --build
 #   3) open http://localhost:3000  (no login needed, anonymous user is admin)
 services:
@@ -30,11 +31,12 @@ services:
       GF_AUTH_ANONYMOUS_ENABLED: 'true'
       GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
       GF_DEFAULT_APP_MODE: development
-      GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS: okayasci-campussensors-datasource
+      GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS: okayasci-sensorpulse-panel,okayasci-campussensors-datasource
       GF_ANALYTICS_REPORTING_ENABLED: 'false'
       GF_ANALYTICS_CHECK_FOR_UPDATES: 'false'
       GF_NEWS_NEWS_FEED_ENABLED: 'false'
     volumes:
+      - ./okayasci-sensorpulse-panel/dist:/var/lib/grafana/plugins/okayasci-sensorpulse-panel
       - ./okayasci-campussensors-datasource/dist:/var/lib/grafana/plugins/okayasci-campussensors-datasource
       - ./provisioning:/etc/grafana/provisioning
     restart: unless-stopped
