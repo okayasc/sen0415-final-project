@@ -39,8 +39,18 @@ interface Hover {
 const DRAG_THRESHOLD_PX = 6;
 const AUTO_POINTS_BELOW = 40;
 
+/**
+ * UTC offset of the dashboard time zone at that moment.
+ * It is read from the same formatter that writes the tick labels, so "browser", "utc"
+ * and named zones (Europe/Istanbul, Asia/Kolkata...) all put the ticks on round local times.
+ */
 function utcOffsetMs(timeZone: TimeZone, at: number): number {
-  return timeZone === 'utc' ? 0 : -new Date(at).getTimezoneOffset() * 60000;
+  const match = /^([+-])(\d\d):(\d\d)$/.exec(dateTimeFormat(at, { timeZone, format: 'Z' }));
+  if (!match) {
+    return 0;
+  }
+  const minutes = Number(match[2]) * 60 + Number(match[3]);
+  return (match[1] === '-' ? -minutes : minutes) * 60000;
 }
 
 /** flag of a detector at a given time; detector arrays can lag one update behind a live series */

@@ -104,6 +104,21 @@ describe('SensorPulsePanel', () => {
     expect(paths[0].querySelector('path')?.getAttribute('d')).toMatch(/^M0,/);
   });
 
+  it('puts the time ticks on round hours of the dashboard time zone', () => {
+    // India is UTC+05:30, so ticks on round UTC hours would be labelled 02:30, 05:30, ...
+    const HOUR = 60 * MINUTE;
+    const timeRange = { from: dateTime(FROM - 12 * HOUR), to: dateTime(FROM + 12 * HOUR), raw: { from: 'now-24h', to: 'now' } };
+    setup({ timeRange, timeZone: 'Asia/Kolkata' });
+
+    const labels = Array.from(screen.getByTestId('sensor-pulse-chart').querySelectorAll('text'))
+      .map((t) => t.textContent ?? '')
+      .filter((t) => /^\d\d:\d\d$/.test(t));
+    expect(labels.length).toBeGreaterThan(3);
+    for (const label of labels) {
+      expect(label).toMatch(/:00$/);
+    }
+  });
+
   describe('options', () => {
     it('header text and student number can be changed', () => {
       setup({}, { title: 'Lab air quality', showStudentNo: false });
