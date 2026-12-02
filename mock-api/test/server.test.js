@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const WebSocket = require('ws');
 const { start } = require('../src/server');
+const { clearInjected } = require('../src/generator');
 
 const API_KEY = 'test-key';
 let ctx;
@@ -15,6 +16,7 @@ test.before(async () => {
 });
 
 test.after(() => {
+  clearInjected();
   ctx.wss.close();
   ctx.server.close();
 });
@@ -68,6 +70,32 @@ test('csv export has a header and one line per point', async () => {
   assert.equal(lines[0], 'time,value,anomaly');
   assert.ok(lines.length >= 10);
   assert.match(lines[1], /^\d{4}-\d\d-\d\dT[\d:.]+Z,[\d.]+,[01]$/);
+});
+
+const post = (path, body) =>
+  fetch(base + path, {
+    method: 'POST',
+    headers: { 'x-api-key': API_KEY, 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+
+test('inject starts an event that shows up in the event list', async () => {
+  const res = await post('/api/inject', { sensor: 'library', metric: 'humidity', durationSec: 30 });
+  assert.equal(res.status, 201);
+  const ev = await res.json();
+  assert.equal(ev.source, 'injected');
+  assert.equal(ev.end - ev.start, 30000);
+
+  const now = Date.now();
+  const list = await (await get(`/api/events?sensor=library&metric=humidity&from=${now - 60000}&to=${now + 60000}`)).json();
+  assert.ok(list.some((e) => e.id === ev.id));
+});
+
+test('inject without a duration uses the default', async () => {
+  const res = await post('/api/inject', { sensor: 'library', metric: 'humidity' });
+  assert.equal(res.status, 201);
+  const ev = await res.json();
+  assert.equal(ev.end - ev.start, 45000);
 });
 
 test('websocket pushes live readings', async () => {
