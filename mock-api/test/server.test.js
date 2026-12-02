@@ -98,6 +98,14 @@ test('inject without a duration uses the default', async () => {
   assert.equal(ev.end - ev.start, 45000);
 });
 
+test('inject rejects values that are not numbers', async () => {
+  for (const body of [{ durationSec: 'long' }, { durationSec: -5 }, { magnitude: 'big' }, { magnitude: '' }]) {
+    const res = await post('/api/inject', { sensor: 'library', metric: 'humidity', ...body });
+    assert.equal(res.status, 400, JSON.stringify(body));
+    assert.match((await res.json()).error, /durationSec|magnitude/);
+  }
+});
+
 test('websocket pushes live readings', async () => {
   const ws = new WebSocket(`ws://127.0.0.1:${ctx.port}/live?sensor=server-room&metric=temperature&interval=250`);
   const messages = [];

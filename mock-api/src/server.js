@@ -61,6 +61,19 @@ function parseStep(query) {
   return step;
 }
 
+/** optional number in a JSON body: missing is fine, present but not a number is the caller's mistake */
+function optionalNumber(body, name) {
+  const value = body[name];
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+  const number = typeof value === 'string' && value.trim() === '' ? NaN : Number(value);
+  if (!Number.isFinite(number)) {
+    throw new HttpError(400, `${name} must be a number`);
+  }
+  return number;
+}
+
 function publicSensor(sensor) {
   return {
     id: sensor.id,
@@ -170,12 +183,11 @@ function createApp({ apiKey = '' } = {}) {
     const body = req.body || {};
     const sensor = requireSensor(body.sensor);
     const metric = requireMetric(body.metric);
-    const ev = gen.inject({
-      sensor,
-      metric,
-      durationSec: Number(body.durationSec) || undefined,
-      magnitude: body.magnitude === undefined ? undefined : Number(body.magnitude),
-    });
+    const durationSec = optionalNumber(body, 'durationSec');
+    if (durationSec !== undefined && durationSec <= 0) {
+      throw new HttpError(400, 'durationSec must be greater than 0');
+    }
+    const ev = gen.inject({ sensor, metric, durationSec, magnitude: optionalNumber(body, 'magnitude') });
     res.status(201).json(publicEvent(ev));
   });
 
