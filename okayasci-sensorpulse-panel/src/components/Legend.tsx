@@ -7,7 +7,8 @@ import { PulseSeries } from '../data/series';
 interface Props {
   series: PulseSeries[];
   hidden: Set<string>;
-  onToggle: (key: string) => void;
+  /** `only` is set for ctrl / cmd / shift + click: show just this series */
+  onToggle: (key: string, only: boolean) => void;
   showStats: boolean;
   /** keys of series that are drawn on their own (unlabelled) y scale */
   ownScale: string[];
@@ -29,9 +30,9 @@ export const Legend: React.FC<Props> = ({ series, hidden, onToggle, showStats, o
             key={s.key}
             type="button"
             className={cx(styles.item, isHidden && styles.itemHidden)}
-            onClick={() => onToggle(s.key)}
+            onClick={(e) => onToggle(s.key, e.ctrlKey || e.metaKey || e.shiftKey)}
             aria-pressed={!isHidden}
-            title={isHidden ? 'Click to show' : 'Click to hide'}
+            title={`${isHidden ? 'Click to show' : 'Click to hide'} · Ctrl+click to show only this series`}
           >
             <span className={styles.swatch} style={{ background: s.color }} />
             <span className={styles.name}>{s.name}</span>

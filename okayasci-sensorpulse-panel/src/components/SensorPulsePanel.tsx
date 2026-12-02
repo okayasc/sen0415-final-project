@@ -81,17 +81,26 @@ export const SensorPulsePanel: React.FC<Props> = ({
     return autoencoder || zscore ? { autoencoder, zscore } : undefined;
   }, [visible, detection.results]);
 
-  const toggleSeries = useCallback((key: string) => {
-    setHidden((prev) => {
-      const next = new Set(prev);
-      if (next.has(key)) {
-        next.delete(key);
-      } else {
-        next.add(key);
-      }
-      return next;
-    });
-  }, []);
+  const toggleSeries = useCallback(
+    (key: string, only = false) => {
+      setHidden((prev) => {
+        if (only) {
+          // show just this series; doing it again on the series that is already alone brings all back
+          const others = allSeries.filter((s) => s.key !== key).map((s) => s.key);
+          const alone = !prev.has(key) && others.length > 0 && others.every((k) => prev.has(k));
+          return new Set(alone ? [] : others);
+        }
+        const next = new Set(prev);
+        if (next.has(key)) {
+          next.delete(key);
+        } else {
+          next.add(key);
+        }
+        return next;
+      });
+    },
+    [allSeries]
+  );
 
   const format = useCallback(
     (seriesKey: string, value: number) => allSeries.find((s) => s.key === seriesKey)?.format(value) ?? String(value),

@@ -191,6 +191,26 @@ describe('SensorPulsePanel', () => {
       fireEvent.click(item);
       expect(screen.getAllByTestId('pulse-series')).toHaveLength(1);
     });
+
+    it('ctrl+click on a legend item shows only that series, again brings all back', () => {
+      setup();
+      const legend = within(screen.getByTestId('pulse-legend'));
+      const co2Item = legend.getByRole('button', { name: /CO₂/ });
+      const temperatureItem = legend.getByRole('button', { name: /Sıcaklık/ });
+
+      fireEvent.click(temperatureItem, { ctrlKey: true });
+      expect(screen.getAllByTestId('pulse-series')).toHaveLength(1);
+      expect(co2Item).toHaveAttribute('aria-pressed', 'false');
+      expect(temperatureItem).toHaveAttribute('aria-pressed', 'true');
+
+      // works on a hidden series too: it becomes the only visible one
+      fireEvent.click(co2Item, { shiftKey: true });
+      expect(co2Item).toHaveAttribute('aria-pressed', 'true');
+      expect(temperatureItem).toHaveAttribute('aria-pressed', 'false');
+
+      fireEvent.click(co2Item, { ctrlKey: true });
+      expect(screen.getAllByTestId('pulse-series')).toHaveLength(2);
+    });
   });
 
   describe('responsive layout', () => {

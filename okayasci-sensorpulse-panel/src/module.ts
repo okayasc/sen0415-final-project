@@ -66,7 +66,7 @@ export const plugin = new PanelPlugin<PulseOptions>(SensorPulsePanel)
       .addBooleanSwitch({
         path: 'showLegend',
         name: 'Show legend',
-        description: 'Click a legend item to hide or show its series',
+        description: 'Click a legend item to hide or show its series, Ctrl+click to show only that one',
         defaultValue: DEFAULT_OPTIONS.showLegend,
       })
       .addBooleanSwitch({
