@@ -59,7 +59,11 @@ export const Chart: React.FC<ChartProps> = (props) => {
   const styles = useStyles2(getStyles);
 
   const [hover, setHover] = useState<Hover | null>(null);
-  const [pinned, setPinned] = useState<number | null>(null);
+  const [pinnedAt, setPinned] = useState<number | null>(null);
+  // A pinned time can leave the visible range (live data scrolls on, the dashboard range changes).
+  // The tooltip would then show the values of the nearest remaining point under the old time,
+  // so a pin outside the x domain counts as released.
+  const pinned = pinnedAt !== null && pinnedAt >= xDomain[0] && pinnedAt <= xDomain[1] ? pinnedAt : null;
   const [brush, setBrush] = useState<{ from: number; to: number } | null>(null);
   const dragStart = useRef<number | null>(null);
   const clipId = `pulse-clip-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;

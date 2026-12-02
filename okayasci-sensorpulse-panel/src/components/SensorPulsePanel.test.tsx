@@ -77,7 +77,7 @@ function setup(overrides: Partial<PanelProps<PulseOptions>> = {}, options: Parti
     ...overrides,
   } as unknown as PanelProps<PulseOptions>;
   const view = render(<SensorPulsePanel {...props} />);
-  return { ...view, onChangeTimeRange };
+  return { ...view, onChangeTimeRange, props };
 }
 
 describe('SensorPulsePanel', () => {
@@ -150,6 +150,20 @@ describe('SensorPulsePanel', () => {
       fireEvent.mouseDown(overlay, { clientX: 300, clientY: 80 });
       fireEvent.mouseUp(overlay, { clientX: 300, clientY: 80 });
       fireEvent.mouseLeave(overlay);
+      expect(screen.queryByTestId('pulse-tooltip')).not.toBeInTheDocument();
+    });
+
+    it('releases a pinned tooltip when its time leaves the visible range', () => {
+      const { rerender, props } = setup();
+      const overlay = screen.getByTestId('pulse-overlay');
+      fireEvent.mouseDown(overlay, { clientX: 200, clientY: 80 });
+      fireEvent.mouseUp(overlay, { clientX: 200, clientY: 80 });
+      fireEvent.mouseLeave(overlay);
+      expect(screen.getByTestId('pulse-tooltip')).toHaveTextContent('pinned');
+
+      // the dashboard moves on to the next hour: the pinned time is not on the chart any more
+      const later = { from: dateTime(TO + MINUTE), to: dateTime(TO + 61 * MINUTE), raw: { from: 'now-1h', to: 'now' } };
+      rerender(<SensorPulsePanel {...props} timeRange={later} />);
       expect(screen.queryByTestId('pulse-tooltip')).not.toBeInTheDocument();
     });
 
