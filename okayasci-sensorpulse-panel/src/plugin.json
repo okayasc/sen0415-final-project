@@ -1,0 +1,25 @@
+{
+  "$schema": "https://raw.githubusercontent.com/grafana/grafana/main/docs/sources/developers/plugins/plugin.schema.json",
+  "type": "panel",
+  "name": "Sensor Pulse",
+  "id": "okayasci-sensorpulse-panel",
+  "info": {
+    "keywords": ["panel", "time series", "anomaly detection", "ai", "sensors"],
+    "description": "Time series panel with in-browser AI anomaly detection (TensorFlow.js autoencoder), hover/click/zoom interactions and live data support",
+    "author": {
+      "name": "Okay Aşcı"
+    },
+    "logos": {
+      "small": "img/logo.svg",
+      "large": "img/logo.svg"
+    },
+    "links": [],
+    "screenshots": [],
+    "version": "%VERSION%",
+    "updated": "%TODAY%"
+  },
+  "dependencies": {
+    "grafanaDependency": ">=13.2.0",
+    "plugins": []
+  }
+}

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Sensor Pulse">
+  <rect width="64" height="64" rx="12" fill="#181b1f"/>
+  <rect x="35" y="10" width="11" height="44" rx="2" fill="#f2495c" opacity="0.28"/>
+  <polyline points="6,40 16,38 24,41 32,37 37,36 40,16 43,39 50,36 58,38" fill="none" stroke="#73bf69" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="40" cy="16" r="3.8" fill="#f2495c" stroke="#181b1f" stroke-width="1.5"/>
+</svg>
