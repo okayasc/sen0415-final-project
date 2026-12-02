@@ -102,7 +102,10 @@ a comparison table. The results and what I take from them will be written up her
 | `POST /api/inject` | starts an artificial spike now (for demos) |
 | `WS /live?sensor&metric&interval` | pushes one reading per interval |
 
-All endpoints except health need the `X-API-Key` header when `API_KEY` is set.
+All REST endpoints except health need the `X-API-Key` header when `API_KEY` is set. The WebSocket is not protected by
+the key: a browser can not send custom headers when it opens a WebSocket, and putting the key into the URL would hand
+it to the browser, which the proxy route of the data source is there to avoid. `POST /api/inject` answers 400 when
+`durationSec` or `magnitude` is not a number.
 
 The data is not random: every value is a pure function of (sensor, metric, second), so a refresh or a zoom never
 changes the past, and the WebSocket stream continues exactly where the REST history ends. The generator also places
