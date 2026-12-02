@@ -20,9 +20,10 @@ function seriesWithSpike(): number[] {
   return values;
 }
 
-const input = (values: Array<number | null>, labels?: boolean[]): DetectionInput => ({
+/** `start` is the index of the first point: a live window that slid forward starts later */
+const input = (values: Array<number | null>, labels?: boolean[], start = 0): DetectionInput => ({
   key: 'A',
-  times: values.map((_, i) => i * 60000),
+  times: values.map((_, i) => (start + i) * 60000),
   values,
   labels,
 });
@@ -129,13 +130,33 @@ describe('detectAll', () => {
 
     clock += 5000;
     const moved = [...values.slice(5), 650, 655, 1100, 1120, 660];
-    const { results } = await detectAll([input(moved)], options, cache, { streaming: true, now });
+    const { results } = await detectAll([input(moved, undefined, 5)], options, cache, { streaming: true, now });
     expect(cache.get('A')!.model).toBe(first);
     expect(results.A.autoencoder!.flags[N - 3]).toBe(true); // the new spike, never seen in training
 
     clock += RETRAIN_AFTER_MS + 1;
-    await detectAll([input(moved)], options, cache, { streaming: true, now });
+    await detectAll([input(moved, undefined, 5)], options, cache, { streaming: true, now });
     expect(cache.get('A')!.model).not.toBe(first);
+    cache.forEach((c) => c.model.dispose());
+  }, 60000);
+
+  it('in live mode a model is not reused for another series that arrives under the same key', async () => {
+    // what happens when the dashboard variable is switched to another room: same query, same key, other data
+    const lab = seriesWithSpike();
+    const library = lab.map((v) => v + 350);
+    const cache: ModelCache = new Map();
+    let clock = 1_000_000;
+    const now = () => clock;
+
+    await detectAll([input(lab)], options, cache, { streaming: true, now });
+    const first = cache.get('A')!.model;
+
+    clock += 2000;
+    const { results } = await detectAll([input(library)], options, cache, { streaming: true, now });
+    expect(cache.get('A')!.model).not.toBe(first);
+    // judged by its own model the new room is mostly normal, not one big anomaly
+    const flagged = results.A.autoencoder!.flags.filter(Boolean).length;
+    expect(flagged).toBeLessThan(N / 10);
     cache.forEach((c) => c.model.dispose());
   }, 60000);
 

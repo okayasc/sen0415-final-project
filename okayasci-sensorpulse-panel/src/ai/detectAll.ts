@@ -41,6 +41,9 @@ export interface CachedModel {
   configKey: string;
   signature: string;
   trainedAt: number;
+  /** newest point of the training data, used to recognise the same live series later */
+  lastTime: number;
+  lastValue: number;
 }
 
 export type ModelCache = Map<string, CachedModel>;
@@ -53,6 +56,16 @@ export const RETRAIN_AFTER_MS = 60_000;
 export function seriesSignature(s: DetectionInput): string {
   const n = s.times.length;
   return `${n}:${s.times[0]}:${s.times[n - 1]}:${s.values[n - 1]}`;
+}
+
+/**
+ * A live series only slides forward, so the newest point the model was trained on is still in it.
+ * If that point is gone or has another value, the key now belongs to different data (the dashboard
+ * variable was switched to another room, for example) and the old model must not judge it.
+ */
+export function continuesTrainingData(cached: CachedModel, times: number[], values: number[]): boolean {
+  const i = times.lastIndexOf(cached.lastTime);
+  return i >= 0 && values[i] === cached.lastValue;
 }
 
 interface RunOptions {
@@ -68,7 +81,8 @@ interface RunOptions {
  * Trained models are kept in `cache`:
  *  - static data: a model is reused until the data of its series changes
  *  - live data:   a model is reused for RETRAIN_AFTER_MS, new points are only
- *                 scored (one forward pass), which is cheap enough to do on every update
+ *                 scored (one forward pass), which is cheap enough to do on every update;
+ *                 it is dropped at once when the series under its key is not the one it was trained on
  */
 export async function detectAll(
   series: DetectionInput[],
@@ -118,7 +132,9 @@ export async function detectAll(
         const stale =
           !cached ||
           cached.configKey !== configKey ||
-          (run.streaming ? now() - cached.trainedAt > RETRAIN_AFTER_MS : cached.signature !== signature);
+          (run.streaming
+            ? now() - cached.trainedAt > RETRAIN_AFTER_MS || !continuesTrainingData(cached, s.times, values)
+            : cached.signature !== signature);
 
         if (stale) {
           const model = await trainAutoencoder(values, {
@@ -128,7 +144,14 @@ export async function detectAll(
             isCancelled: run.isCancelled,
           });
           cached?.model.dispose();
-          cached = { model, configKey, signature, trainedAt: now() };
+          cached = {
+            model,
+            configKey,
+            signature,
+            trainedAt: now(),
+            lastTime: s.times[s.times.length - 1],
+            lastValue: values[values.length - 1],
+          };
           cache.set(s.key, cached);
         }
         detection.autoencoder = detectWithAutoencoder(cached!.model, values, options.sensitivity);
