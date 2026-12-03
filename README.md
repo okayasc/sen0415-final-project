@@ -11,19 +11,20 @@ What is in the repository so far:
 | Part | What it is |
 | --- | --- |
 | `okayasci-sensorpulse-panel` | **Panel plugin.** Time series panel drawn in SVG, with hover / click / drag interactions and an anomaly detector (TensorFlow.js autoencoder) that is trained in the browser on the data Grafana gives to the panel. |
+| `okayasci-roomstatus-panel` | **Second panel plugin.** One status card per room; clicking a card switches the whole dashboard to that room. |
 | `okayasci-campussensors-datasource` | **Data source plugin.** Reads the API (JSON or CSV), has a query editor with several parameters, returns time series or tables, streams live data over WebSocket. |
 | `mock-api` | A Node.js server that simulates the room sensors (temperature, humidity, CO2, noise) over REST and WebSocket. |
-| `provisioning/` | Adds the data source to Grafana automatically. |
+| `provisioning/` | Data source + a ready dashboard (`campus-overview.json`), loaded automatically. |
 | `superset/` | **Superset chart plugin**, generated with the steps of the assignment sheet and then turned into a small ranking chart. |
 
-Every plugin shows my name in its UI: the footer of the panel, the query editor and the settings page of the data
+Every plugin shows my name in its UI: the footer of both panels, the query editor and the settings page of the data
 source, and the Superset chart (which is also *named* after me in the chart type list).
 
-Still to come: a ready dashboard and the documentation with screenshots.
+Still to come: screenshots and the demo video.
 
 ## Running it
 
-Requirements: Docker Desktop, and Node 24 to build the plugins.
+Requirements: Docker Desktop, and Node (22 or newer) to build the plugins.
 
 ```bash
 # once, after cloning: build the plugins
@@ -32,14 +33,29 @@ for p in okayasci-*; do (cd "$p" && npm install && npm run build); done
 docker compose up --build
 ```
 
-Then open <http://localhost:3000>. There is no login (anonymous admin, development only). The **Campus Sensors** data
-source is already configured: create a dashboard, add a panel, choose **Sensor Pulse** as the visualization and pick a
-sensor and a metric in the query editor.
+Then open <http://localhost:3000>. There is no login (anonymous admin, development only) and the
+**Campus Sensors Overview** dashboard is the home page.
 
 | Container | Port | |
 | --- | --- | --- |
-| `campus-grafana` | 3000 | Grafana 13.2.4 with the plugins mounted from their `dist/` folders |
+| `campus-grafana` | 3000 | Grafana 13.2.4 with the three plugins mounted from their `dist/` folders |
 | `campus-mock-api` | 4000 | REST API for the Grafana server, WebSocket for the browser |
+
+Things to try once it runs:
+
+- click a room card at the top: every panel follows
+- hover the big chart, click a red chip under it, press **Zoom**
+- drag over a chart to zoom the dashboard time range
+- inject an anomaly and watch the live panel react within a few seconds:
+
+  ```bash
+  curl -X POST http://localhost:4000/api/inject -H "Content-Type: application/json" \
+    -H "X-API-Key: campus-demo-key" -d '{"sensor":"lab-a201","metric":"co2","durationSec":40}'
+  ```
+
+The dashboard has six panels: the room cards, the Sensor Pulse panel three times (history with anomaly detection,
+live stream over WebSocket, two metrics from the CSV source) and two built-in Grafana panels (Table and Time series)
+on the same data source.
 
 ## Sensor Pulse panel
 
@@ -87,6 +103,16 @@ Nothing leaves the browser.
 
 `npm run experiment` in the panel folder runs the same detector code on data from the mock API's generator and prints
 a comparison table. The results and what I take from them will be written up here.
+
+## Room Status panel
+
+`okayasci-roomstatus-panel` · type `panel`
+
+A second, much smaller panel: one card per series with the latest value, a trend arrow, a sparkline and min / max. The
+card colour follows the standard thresholds. Clicking a card writes the `sensor` label of that series into the
+dashboard variable `$sensor`, so the cards work as a room switch for the dashboard. The variable name and the label
+are panel options. The grid wraps to more rows on narrow panels, hides the sparkline and the range when the cards
+become small, and scrolls when the rows do not fit.
 
 ## Mock API
 
