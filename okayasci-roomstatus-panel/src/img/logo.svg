@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Room Status">
+  <rect width="64" height="64" rx="12" fill="#181b1f"/>
+  <g fill="#22252b" stroke="#2f343c" stroke-width="1">
+    <rect x="8" y="10" width="22" height="20" rx="3"/>
+    <rect x="34" y="10" width="22" height="20" rx="3"/>
+    <rect x="8" y="34" width="22" height="20" rx="3"/>
+    <rect x="34" y="34" width="22" height="20" rx="3"/>
+  </g>
+  <rect x="8" y="10" width="4" height="20" rx="2" fill="#73bf69"/>
+  <rect x="34" y="10" width="4" height="20" rx="2" fill="#fade2a"/>
+  <rect x="8" y="34" width="4" height="20" rx="2" fill="#73bf69"/>
+  <rect x="34" y="34" width="4" height="20" rx="2" fill="#f2495c"/>
+  <polyline points="15,24 19,21 22,23 26,18" fill="none" stroke="#73bf69" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="41,24 45,22 48,19 52,20" fill="none" stroke="#fade2a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="15,47 19,46 22,48 26,45" fill="none" stroke="#73bf69" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="41,48 45,44 48,45 52,40" fill="none" stroke="#f2495c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
