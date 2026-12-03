@@ -221,9 +221,7 @@ export class DataSource extends DataSourceApi<CampusQuery, CampusOptions> {
 
   /**
    * Used by dashboard variables. Supported queries:
-   *   sensors              -> all rooms (text = name, value = id)
-   *   sensors(<building>)  -> rooms of one building
-   *   buildings
+   *   sensors  -> all rooms (text = name, value = id)
    *   metrics
    */
   async metricFindQuery(query: string): Promise<MetricFindValue[]> {
@@ -233,16 +231,10 @@ export class DataSource extends DataSourceApi<CampusQuery, CampusOptions> {
     if (text === 'metrics') {
       return catalog.metrics.map((m) => ({ text: m.name, value: m.id }));
     }
-    if (text === 'buildings') {
-      return [...new Set(catalog.sensors.map((s) => s.building))].map((b) => ({ text: b, value: b }));
+    if (text === 'sensors') {
+      return catalog.sensors.map((s) => ({ text: s.name, value: s.id }));
     }
-    const building = /^sensors\((.*)\)$/.exec(text)?.[1]?.trim();
-    if (text === 'sensors' || building !== undefined) {
-      return catalog.sensors
-        .filter((s) => !building || s.building === building)
-        .map((s) => ({ text: s.name, value: s.id }));
-    }
-    throw new CampusApiError(`Unknown variable query "${text}". Use sensors, sensors(<building>), buildings or metrics.`);
+    throw new CampusApiError(`Unknown variable query "${text}". Use sensors or metrics.`);
   }
 
   /** "Save & test" button of the data source settings page */

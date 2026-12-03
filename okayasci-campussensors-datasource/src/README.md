@@ -7,7 +7,7 @@ Data source for the campus sensor API (temperature, humidity, CO₂ and noise of
 - **Anomaly events** as a table, also usable as dashboard annotations
 - **Live mode:** after the first load new readings are pushed over WebSocket
 - Query options: sensor, metric, resolution, source, format, live, anomaly labels
-- Dashboard variables: `sensors`, `sensors(<building>)`, `buildings`, `metrics`
+- Dashboard variables: `sensors`, `metrics`
 - REST calls go through the Grafana data source proxy, the API key is stored encrypted and never reaches the browser
 - Clear error messages for an unreachable API, a wrong key, an unknown sensor and a lost live connection
 

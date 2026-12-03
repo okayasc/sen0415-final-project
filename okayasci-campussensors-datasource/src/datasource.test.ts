@@ -281,11 +281,8 @@ describe('Campus Sensors data source', () => {
       ]);
     });
 
-    it('lists metrics, buildings and the sensors of one building', async () => {
-      const ds = createDataSource();
-      expect((await ds.metricFindQuery('metrics')).map((v) => v.value)).toEqual(['temperature', 'co2']);
-      expect((await ds.metricFindQuery('buildings')).map((v) => v.text)).toEqual(['Mühendislik Fakültesi', 'Merkez Kütüphane']);
-      expect(await ds.metricFindQuery('sensors(Merkez Kütüphane)')).toEqual([{ text: 'Kütüphane Okuma Salonu', value: 'library' }]);
+    it('lists metrics', async () => {
+      expect((await createDataSource().metricFindQuery('metrics')).map((v) => v.value)).toEqual(['temperature', 'co2']);
     });
 
     it('rejects an unknown variable query', async () => {
