@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { css, keyframes } from '@emotion/css';
+import { css } from '@emotion/css';
 import { GrafanaTheme2, LoadingState, PanelProps } from '@grafana/data';
 import { PanelDataErrorView } from '@grafana/runtime';
 import { useStyles2, useTheme2 } from '@grafana/ui';
@@ -261,12 +261,6 @@ export const SensorPulsePanel: React.FC<Props> = ({
   );
 };
 
-const pulse = keyframes({
-  '0%': { opacity: 1, transform: 'scale(1)' },
-  '50%': { opacity: 0.35, transform: 'scale(0.8)' },
-  '100%': { opacity: 1, transform: 'scale(1)' },
-});
-
 const getStyles = (theme: GrafanaTheme2) => ({
   wrapper: css({
     position: 'relative',
@@ -305,9 +299,6 @@ const getStyles = (theme: GrafanaTheme2) => ({
     height: 8,
     borderRadius: '50%',
     background: theme.colors.success.main,
-    [theme.transitions.handleMotion('no-preference')]: {
-      animation: `${pulse} 1.4s ease-in-out infinite`,
-    },
   }),
   headline: css({
     fontSize: theme.typography.h5.fontSize,
