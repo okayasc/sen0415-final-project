@@ -14,11 +14,12 @@ What is in the repository so far:
 | `okayasci-campussensors-datasource` | **Data source plugin.** Reads the API (JSON or CSV), has a query editor with several parameters, returns time series or tables, streams live data over WebSocket. |
 | `mock-api` | A Node.js server that simulates the room sensors (temperature, humidity, CO2, noise) over REST and WebSocket. |
 | `provisioning/` | Adds the data source to Grafana automatically. |
+| `superset/` | **Superset chart plugin**, generated with the steps of the assignment sheet and then turned into a small ranking chart. |
 
-Both plugins show my name in their UI: the footer of the panel, the query editor and the settings page of the data
-source.
+Every plugin shows my name in its UI: the footer of the panel, the query editor and the settings page of the data
+source, and the Superset chart (which is also *named* after me in the chart type list).
 
-Still to come: a second, smaller panel, a ready dashboard and the documentation with screenshots.
+Still to come: a ready dashboard and the documentation with screenshots.
 
 ## Running it
 
@@ -144,3 +145,37 @@ cd okayasci-campussensors-datasource
 npm run test:ci
 npm run typecheck && npm run lint
 ```
+
+## Superset chart plugin
+
+`superset/superset-plugin-chart-hello-world`
+
+I followed the steps of the assignment sheet on the `4.1` branch (the plugin folder and the key `ext-hello-world` are
+the ones from the sheet, the display name of the chart is my name):
+
+```bash
+git clone https://github.com/apache/superset.git -b 4.1
+# docker-compose.yml: ":rw" on the superset volumes + "./root:/root:rw"
+docker compose up
+# then, in a shell of the superset_node container:
+npm i -g yo
+cd /app/superset-frontend/packages/generator-superset && npm i && npm link
+mkdir /app/superset-frontend/packages/superset-plugin-chart-hello-world
+cd /app/superset-frontend/packages/superset-plugin-chart-hello-world
+chmod -R 777 . /root/ /app/superset-frontend/node_modules/
+yo @superset-ui/superset
+cd /app/superset-frontend && npm i && npm i -S ./packages/superset-plugin-chart-hello-world
+# package.json, MainPreset.js and src/plugin/index.ts as in the sheet, then:
+cd packages/superset-plugin-chart-hello-world && npm run build
+```
+
+- `superset/superset-changes.patch` is the `git diff` of the three files changed in the Superset repo
+  (`docker-compose.yml`, `superset-frontend/package.json`, `MainPreset.js`).
+- `superset/docker-compose.override.yml` makes the Python containers use the published `apache/superset:4.1.4-dev`
+  image instead of building it locally. The source folders are still bind-mounted and the frontend is built by
+  `superset_node`, so plugin development works as described in the sheet.
+
+After it worked as "hello world" the chart became a small **ranking chart**: one horizontal bar per row of the query
+result, sorted by the first metric, with header text / bold / font size / show values as controls and
+"Developed by Okay Aşcı" in the footer. `npm test` in the plugin folder (inside the Superset repo) runs its 9 unit
+tests.

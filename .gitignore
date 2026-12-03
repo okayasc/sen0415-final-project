@@ -4,3 +4,8 @@ node_modules/
 coverage/
 .DS_Store
 Thumbs.db
+
+# build output of the Superset plugin (created by `npm run build` inside the Superset repo)
+superset/superset-plugin-chart-hello-world/lib/
+superset/superset-plugin-chart-hello-world/esm/
+superset/superset-plugin-chart-hello-world/*.tsbuildinfo

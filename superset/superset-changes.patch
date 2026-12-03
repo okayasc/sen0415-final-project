@@ -1,0 +1,64 @@
+diff --git a/docker-compose.yml b/docker-compose.yml
+index de0f12d..caf9c4c 100644
+--- a/docker-compose.yml
++++ b/docker-compose.yml
+@@ -27,11 +27,12 @@ x-superset-depends-on: &superset-depends-on
+   - redis
+ x-superset-volumes: &superset-volumes
+   # /app/pythonpath_docker will be appended to the PYTHONPATH in the final container
+-  - ./docker:/app/docker
+-  - ./superset:/app/superset
+-  - ./superset-frontend:/app/superset-frontend
+-  - superset_home:/app/superset_home
+-  - ./tests:/app/tests
++  - ./docker:/app/docker:rw
++  - ./superset:/app/superset:rw
++  - ./superset-frontend:/app/superset-frontend:rw
++  - superset_home:/app/superset_home:rw
++  - ./tests:/app/tests:rw
++  - ./root:/root:rw
+ 
+ x-common-build: &common-build
+   context: .
+diff --git a/superset-frontend/package.json b/superset-frontend/package.json
+index 066ce89..fcf0e7c 100644
+--- a/superset-frontend/package.json
++++ b/superset-frontend/package.json
+@@ -200,6 +200,7 @@
+     "rimraf": "^3.0.2",
+     "rison": "^0.1.1",
+     "scroll-into-view-if-needed": "^3.1.0",
++    "superset-plugin-chart-hello-world": "file:./packages/superset-plugin-chart-hello-world",
+     "tinycolor2": "^1.4.2",
+     "urijs": "^1.19.8",
+     "use-event-callback": "^0.1.0",
+@@ -234,8 +235,8 @@
+     "@storybook/addon-essentials": "^8.1.11",
+     "@storybook/addon-links": "^8.1.11",
+     "@storybook/addon-mdx-gfm": "^8.1.11",
+-    "@storybook/preview-api": "^8.1.11",
+     "@storybook/components": "^8.1.11",
++    "@storybook/preview-api": "^8.1.11",
+     "@storybook/react": "^8.1.11",
+     "@storybook/react-webpack5": "^8.1.11",
+     "@svgr/webpack": "^8.0.1",
+diff --git a/superset-frontend/src/visualizations/presets/MainPreset.js b/superset-frontend/src/visualizations/presets/MainPreset.js
+index 72dc915..7ac465b 100644
+--- a/superset-frontend/src/visualizations/presets/MainPreset.js
++++ b/superset-frontend/src/visualizations/presets/MainPreset.js
+@@ -80,6 +80,7 @@ import {
+ } from 'src/filters/components';
+ import { PivotTableChartPlugin as PivotTableChartPluginV2 } from '@superset-ui/plugin-chart-pivot-table';
+ import { HandlebarsChartPlugin } from '@superset-ui/plugin-chart-handlebars';
++import { SupersetPluginChartHelloWorld } from 'superset-plugin-chart-hello-world';
+ import { FilterPlugins } from 'src/constants';
+ import TimeTableChartPlugin from '../TimeTable';
+ 
+@@ -176,6 +177,7 @@ export default class MainPreset extends Preset {
+         new EchartsTreeChartPlugin().configure({ key: 'tree_chart' }),
+         new EchartsSunburstChartPlugin().configure({ key: 'sunburst_v2' }),
+         new HandlebarsChartPlugin().configure({ key: 'handlebars' }),
++        new SupersetPluginChartHelloWorld().configure({ key: 'ext-hello-world' }),
+         new EchartsBubbleChartPlugin().configure({ key: 'bubble_v2' }),
+         ...experimentalPlugins,
+       ],

@@ -1,0 +1,12 @@
+# Building the image locally fails on the current 4.1 branch:
+#   1) node:18-bullseye-slim -> apt-get 404 (Debian bullseye security repo is gone)
+#   2) npm ci -> package.json and package-lock.json are out of sync
+# The published dev image of the same version works, and the source folders are
+# still bind-mounted, so the frontend (with my plugin) is built by superset-node.
+services:
+  superset:
+    image: apache/superset:4.1.4-dev
+    build: !reset null
+  superset-init:
+    image: apache/superset:4.1.4-dev
+    build: !reset null
