@@ -26,7 +26,8 @@ const SENSORS = [
 
 // unit ids are Grafana unit ids so the data source can pass them through as-is
 const METRICS = {
-  temperature: { id: 'temperature', name: 'Sıcaklık', unit: 'celsius', decimals: 2, drift: 0.35, jitter: 0.08, anomaly: 5.5, min: -10, max: 60 },
+  // one decimal: room temperature sensors do not resolve hundredths of a degree
+  temperature: { id: 'temperature', name: 'Sıcaklık', unit: 'celsius', decimals: 1, drift: 0.35, jitter: 0.08, anomaly: 5.5, min: -10, max: 60 },
   humidity: { id: 'humidity', name: 'Nem', unit: 'humidity', decimals: 1, drift: 1.8, jitter: 0.35, anomaly: 16, min: 5, max: 100 },
   co2: { id: 'co2', name: 'CO₂', unit: 'ppm', decimals: 0, drift: 28, jitter: 7, anomaly: 650, min: 380, max: 5000 },
   noise: { id: 'noise', name: 'Gürültü', unit: 'dB', decimals: 1, drift: 2.2, jitter: 1.1, anomaly: 24, min: 25, max: 110 },
