@@ -1,0 +1,461 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      },
+      {
+        "datasource": {
+          "type": "okayasci-campussensors-datasource",
+          "uid": "campus-sensors"
+        },
+        "enable": true,
+        "hide": false,
+        "iconColor": "orange",
+        "name": "Simulator events",
+        "target": {
+          "refId": "Anno",
+          "kind": "events",
+          "sensor": "$sensor",
+          "metric": "$metric"
+        }
+      }
+    ]
+  },
+  "description": "SEN0415 final project by Okay Aşcı: Campus Sensors data source + Sensor Pulse and Room Status panels.",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "links": [],
+  "panels": [
+    {
+      "datasource": {
+        "type": "okayasci-campussensors-datasource",
+        "uid": "campus-sensors"
+      },
+      "description": "Room Status panel (my second panel). One card per room; click a card to switch the whole dashboard to that room.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "percentage",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 70
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "options": {
+        "variableName": "sensor",
+        "labelName": "sensor",
+        "showSparkline": true,
+        "showRange": true,
+        "minCardWidth": 190
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "kind": "readings",
+          "sensor": "lab-a201,amfi-3,library,cafeteria,server-room",
+          "metric": "$metric",
+          "source": "api",
+          "format": "timeseries",
+          "resolution": "auto",
+          "live": false,
+          "withLabels": false
+        }
+      ],
+      "title": "Rooms · $metric",
+      "type": "okayasci-roomstatus-panel"
+    },
+    {
+      "datasource": {
+        "type": "okayasci-campussensors-datasource",
+        "uid": "campus-sensors"
+      },
+      "description": "Sensor Pulse panel. History from the REST API; anomalies are detected in the browser by an autoencoder and compared with a z-score baseline and with the simulator's labels.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 11,
+        "w": 24,
+        "x": 0,
+        "y": 6
+      },
+      "id": 2,
+      "options": {
+        "title": "History with AI anomaly detection",
+        "drawStyle": "area",
+        "lineWidth": 2,
+        "fillOpacity": 10,
+        "showPoints": false,
+        "showLegend": true,
+        "showStats": true,
+        "showThresholds": false,
+        "showStudentNo": true,
+        "anomalyColor": "red",
+        "ai": {
+          "enabled": true,
+          "detector": "both",
+          "sensitivity": 5,
+          "windowSize": 12,
+          "epochs": 40,
+          "labelField": "anomaly"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "kind": "readings",
+          "sensor": "$sensor",
+          "metric": "$metric",
+          "source": "api",
+          "format": "timeseries",
+          "resolution": "1m",
+          "live": false,
+          "withLabels": true
+        }
+      ],
+      "title": "$sensor · $metric",
+      "type": "okayasci-sensorpulse-panel"
+    },
+    {
+      "datasource": {
+        "type": "okayasci-campussensors-datasource",
+        "uid": "campus-sensors"
+      },
+      "description": "Same panel on a live query: after the first REST call, new readings arrive over WebSocket every second. The model is retrained once a minute, new points are only scored.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 0,
+        "y": 17
+      },
+      "id": 3,
+      "options": {
+        "title": "Live stream",
+        "drawStyle": "line",
+        "lineWidth": 2,
+        "fillOpacity": 15,
+        "showPoints": false,
+        "showLegend": true,
+        "showStats": true,
+        "showThresholds": false,
+        "showStudentNo": true,
+        "anomalyColor": "red",
+        "ai": {
+          "enabled": true,
+          "detector": "autoencoder",
+          "sensitivity": 5,
+          "windowSize": 12,
+          "epochs": 30,
+          "labelField": "anomaly"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "kind": "readings",
+          "sensor": "$sensor",
+          "metric": "$metric",
+          "source": "api",
+          "format": "timeseries",
+          "resolution": "auto",
+          "live": true,
+          "withLabels": true
+        }
+      ],
+      "timeFrom": "5m",
+      "title": "$sensor · $metric (WebSocket)",
+      "type": "okayasci-sensorpulse-panel"
+    },
+    {
+      "datasource": {
+        "type": "okayasci-campussensors-datasource",
+        "uid": "campus-sensors"
+      },
+      "description": "Two metrics with different units in one Sensor Pulse panel: each unit gets its own y scale. Loaded from the CSV export of the API.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 24
+              },
+              {
+                "color": "red",
+                "value": 26
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 17
+      },
+      "id": 4,
+      "options": {
+        "title": "Temperature vs CO₂ (CSV source)",
+        "drawStyle": "line",
+        "lineWidth": 2,
+        "fillOpacity": 15,
+        "showPoints": false,
+        "showLegend": true,
+        "showStats": false,
+        "showThresholds": true,
+        "showStudentNo": true,
+        "anomalyColor": "purple",
+        "ai": {
+          "enabled": true,
+          "detector": "zscore",
+          "sensitivity": 2,
+          "windowSize": 12,
+          "epochs": 40,
+          "labelField": "anomaly"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "kind": "readings",
+          "sensor": "$sensor",
+          "metric": "temperature,co2",
+          "source": "csv",
+          "format": "timeseries",
+          "resolution": "1m",
+          "live": false,
+          "withLabels": false
+        }
+      ],
+      "title": "$sensor · two metrics",
+      "type": "okayasci-sensorpulse-panel"
+    },
+    {
+      "datasource": {
+        "type": "okayasci-campussensors-datasource",
+        "uid": "campus-sensors"
+      },
+      "description": "The data source also works with Grafana's built-in panels: latest value of every metric as a table.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "anomaly"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 27
+      },
+      "id": 5,
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "kind": "latest",
+          "sensor": "",
+          "metric": "",
+          "source": "api",
+          "format": "table",
+          "resolution": "auto",
+          "live": false,
+          "withLabels": false
+        }
+      ],
+      "title": "Latest values (built-in Table panel)",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "okayasci-campussensors-datasource",
+        "uid": "campus-sensors"
+      },
+      "description": "Built-in Time series panel on the same data source. The orange regions are annotations that come from the data source's event query.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 27
+      },
+      "id": 6,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "kind": "readings",
+          "sensor": "$sensor",
+          "metric": "$metric",
+          "source": "api",
+          "format": "timeseries",
+          "resolution": "auto",
+          "live": false,
+          "withLabels": false
+        }
+      ],
+      "title": "$sensor · $metric (built-in Time series + annotations)",
+      "type": "timeseries"
+    }
+  ],
+  "preload": false,
+  "refresh": "",
+  "schemaVersion": 41,
+  "tags": [
+    "sen0415",
+    "campus"
+  ],
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "text": "Bilgisayar Lab A-201",
+          "value": "lab-a201"
+        },
+        "datasource": {
+          "type": "okayasci-campussensors-datasource",
+          "uid": "campus-sensors"
+        },
+        "definition": "sensors",
+        "includeAll": false,
+        "label": "Room",
+        "multi": false,
+        "name": "sensor",
+        "options": [],
+        "query": "sensors",
+        "refresh": 1,
+        "regex": "",
+        "type": "query"
+      },
+      {
+        "current": {
+          "text": "CO₂",
+          "value": "co2"
+        },
+        "datasource": {
+          "type": "okayasci-campussensors-datasource",
+          "uid": "campus-sensors"
+        },
+        "definition": "metrics",
+        "includeAll": false,
+        "label": "Metric",
+        "multi": false,
+        "name": "metric",
+        "options": [],
+        "query": "metrics",
+        "refresh": 1,
+        "regex": "",
+        "type": "query"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Campus Sensors Overview",
+  "uid": "campus-overview",
+  "version": 1
+}
