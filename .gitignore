@@ -9,3 +9,6 @@ Thumbs.db
 superset/superset-plugin-chart-hello-world/lib/
 superset/superset-plugin-chart-hello-world/esm/
 superset/superset-plugin-chart-hello-world/*.tsbuildinfo
+
+# export of the mock API for Superset (superset/export-campus-readings.mjs)
+campus_readings.csv

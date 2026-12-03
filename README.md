@@ -179,3 +179,23 @@ After it worked as "hello world" the chart became a small **ranking chart**: one
 result, sorted by the first metric, with header text / bold / font size / show values as controls and
 "Developed by Okay Aşcı" in the footer. `npm test` in the plugin folder (inside the Superset repo) runs its 9 unit
 tests.
+
+### The same rooms in Superset
+
+To keep the two halves of the project about the same thing, the Superset chart ranks the campus rooms and not one of
+Superset's example data sets. The readings are exported from the mock API and loaded into Superset's `examples`
+database (the mock API and the Superset containers have to be running):
+
+```bash
+node superset/export-campus-readings.mjs > campus_readings.csv      # 24 h, all rooms and metrics, 15 min steps
+docker cp campus_readings.csv superset_db:/tmp/campus_readings.csv
+docker cp superset/campus_readings.sql superset_db:/tmp/campus_readings.sql
+docker exec superset_db psql -U examples -d examples -f /tmp/campus_readings.sql
+```
+
+Then in Superset: *Datasets → + Dataset* → database `examples`, schema `public`, table `campus_readings`, and a chart
+on it with the chart type **Okay Aşcı**: column `room`, metric `AVG(value)`, filter `metric = 'co2'`. The result is
+the average CO₂ of every room over the last 24 hours, the amphitheatre first and the server room last.
+
+The table has to be created by the `examples` user (as above); created by another database user, Superset answers
+"permission denied for table campus_readings".
