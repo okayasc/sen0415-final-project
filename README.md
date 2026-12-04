@@ -9,7 +9,7 @@ Superset track on top of it.
 
 ![Dashboard](docs/screenshots/01-grafana-dashboard.png)
 
-- Demo video (1:43): [docs/demo-video.webm](docs/demo-video.webm)
+- Demo video (1:26): [docs/demo-video.webm](docs/demo-video.webm)
 - Repository: <https://github.com/okayasc/sen0415-final-project>
 
 What is in the repository:
