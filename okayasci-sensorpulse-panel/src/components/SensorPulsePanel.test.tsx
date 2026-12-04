@@ -7,8 +7,8 @@ import { labelRuns } from './Chart';
 import { DetectionState } from '../hooks/useAnomalyDetection';
 import { DEFAULT_OPTIONS, PulseOptions } from '../types';
 
+// only what the panel imports from @grafana/runtime, the rest of the package is not needed here
 jest.mock('@grafana/runtime', () => ({
-  ...jest.requireActual('@grafana/runtime'),
   PanelDataErrorView: () => <div>No data</div>,
 }));
 

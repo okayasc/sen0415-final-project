@@ -4,8 +4,8 @@ import { QueryEditor } from './QueryEditor';
 import { DataSource } from '../datasource';
 import { CampusQuery, DEFAULT_QUERY } from '../types';
 
+// only what the editor imports from @grafana/runtime, the rest of the package is not needed here
 jest.mock('@grafana/runtime', () => ({
-  ...jest.requireActual('@grafana/runtime'),
   getTemplateSrv: () => ({ replace: (v: string) => v, getVariables: () => [{ name: 'sensor' }] }),
 }));
 

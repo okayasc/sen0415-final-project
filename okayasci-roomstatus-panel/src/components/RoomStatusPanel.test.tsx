@@ -5,8 +5,8 @@ import { RoomStatusPanel } from './RoomStatusPanel';
 import { DEFAULT_OPTIONS, RoomOptions } from '../types';
 
 const mockPartial = jest.fn();
+// only what the panel imports from @grafana/runtime, the rest of the package is not needed here
 jest.mock('@grafana/runtime', () => ({
-  ...jest.requireActual('@grafana/runtime'),
   locationService: { partial: (...args: unknown[]) => mockPartial(...args) },
   PanelDataErrorView: () => <div>No data</div>,
 }));

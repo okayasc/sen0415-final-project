@@ -8,8 +8,9 @@ import { CampusOptions, CampusQuery, DEFAULT_QUERY } from './types';
 
 const mockFetch = jest.fn();
 
+// only what the data source imports from @grafana/runtime; isFetchError is the same check as in Grafana
 jest.mock('@grafana/runtime', () => ({
-  ...jest.requireActual('@grafana/runtime'),
+  isFetchError: (e: unknown) => typeof e === 'object' && e !== null && 'status' in e && 'data' in e,
   getBackendSrv: () => ({ fetch: mockFetch }),
   getTemplateSrv: () => ({ replace: (v: string) => v, getVariables: () => [] }),
 }));
