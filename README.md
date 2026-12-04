@@ -9,7 +9,8 @@ Superset track on top of it.
 
 ![Dashboard](docs/screenshots/01-grafana-dashboard.png)
 
-Repository: <https://github.com/okayasc/sen0415-final-project>
+- Demo video (1:43): [docs/demo-video.webm](docs/demo-video.webm)
+- Repository: <https://github.com/okayasc/sen0415-final-project>
 
 What is in the repository:
 
@@ -380,7 +381,7 @@ The assignment says to indicate the bonuses I think I deserve:
 | Additional panel | `okayasci-roomstatus-panel` |
 | AI | autoencoder trained in the browser on the panel's data, compared with a baseline, self-evaluation against labels, explanations, experiment with results and limits |
 | GitHub | public repository (link at the top) |
-| Documentation | this README, a README per plugin (shown in Grafana's plugin page), screenshots |
+| Documentation | this README, a README per plugin (shown in Grafana's plugin page), screenshots, demo video |
 | Good code | strict TypeScript, lint clean, logic separated from components, CI workflow |
 | Superset | chart plugin following the sheet, extended to a ranking chart, on the campus data |
 | WebSocket | live queries of the data source (`src/live.ts`) + `WS /live` of the mock API |

@@ -2,3 +2,4 @@
 *.png binary
 *.mp4 binary
 *.svg text eol=lf
+*.webm binary
