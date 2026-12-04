@@ -9,7 +9,7 @@ Superset track on top of it.
 
 ![Dashboard](docs/screenshots/01-grafana-dashboard.png)
 
-- Demo video (1:26): [docs/demo-video.webm](docs/demo-video.webm)
+- Demo video (1:26): <https://youtu.be/1oEBJJxw7Lo> (YouTube) · the same file: [docs/demo-video.webm](docs/demo-video.webm)
 - Repository: <https://github.com/okayasc/sen0415-final-project>
 
 What is in the repository:
@@ -385,6 +385,7 @@ The assignment says to indicate the bonuses I think I deserve:
 | Good code | strict TypeScript, lint clean, logic separated from components, CI workflow |
 | Superset | chart plugin following the sheet, extended to a ranking chart, on the campus data |
 | WebSocket | live queries of the data source (`src/live.ts`) + `WS /live` of the mock API |
+| YouTube | demo video: <https://youtu.be/1oEBJJxw7Lo> |
 | Test | 197 unit tests in total (see above) |
 
 Dashboard JSON using the plugins: `provisioning/dashboards/campus-overview.json`.
