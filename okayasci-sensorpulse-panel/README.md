@@ -9,7 +9,7 @@ npm install
 npm run dev          # watch build into dist/
 npm run build        # production build
 npm run test:ci      # unit tests (Jest)
-npm run experiment   # autoencoder vs. z-score on simulated data, prints a markdown table (takes a few minutes)
+npm run experiment   # autoencoder vs. z-score on simulated data, prints a markdown table (takes five to ten minutes)
 npm run typecheck
 npm run lint
 ```

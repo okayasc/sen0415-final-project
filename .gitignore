@@ -12,3 +12,6 @@ superset/superset-plugin-chart-hello-world/*.tsbuildinfo
 
 # export of the mock API for Superset (superset/export-campus-readings.mjs)
 campus_readings.csv
+
+# submission archive for CATS
+*.zip
